@@ -1,0 +1,7 @@
+[
+  {"id": "SHIP001", "orderId": "ORD001", "carrier": "FedEx", "trackingNumber": "FX123456789", "status": "delivered"},
+  {"id": "SHIP002", "orderId": "ORD002", "carrier": "DHL", "trackingNumber": "DHL987654321", "status": "in_transit"},
+  {"id": "SHIP003", "orderId": "ORD003", "carrier": "UPS", "trackingNumber": "UPS456789123", "status": "processing"},
+  {"id": "SHIP004", "orderId": "ORD004", "carrier": "PostNet", "trackingNumber": "PN789123456", "status": "pending"},
+  {"id": "SHIP005", "orderId": "ORD005", "carrier": "Aramex", "trackingNumber": "AX321654987", "status": "delivered"}
+]

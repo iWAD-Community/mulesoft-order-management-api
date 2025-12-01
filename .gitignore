@@ -1,0 +1,10 @@
+# Anypoint Studio
+.mule/
+target/
+.idea/
+*.iml
+.DS_Store
+*.log
+.project
+.classpath
+.settings/

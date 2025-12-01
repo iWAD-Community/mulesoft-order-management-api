@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+    <http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config">
+        <http:listener-connection host="0.0.0.0" port="8081" />
+    </http:listener-config>
+
+    <!-- ================= PRODUCTS API ================= -->
+    <flow name="getProductsFlow">
+        <http:listener doc:name="GET /products" config-ref="HTTP_Listener_config" path="/api/products" allowedMethods="GET"/>
+        <ee:transform doc:name="Return all products">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+readUrl("classpath://products.json")]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <flow name="getProductByIdFlow">
+        <http:listener doc:name="GET /products/{id}" config-ref="HTTP_Listener_config" path="/api/products/{productId}" allowedMethods="GET"/>
+        <ee:transform doc:name="Find product by ID">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var allProducts = readUrl("classpath://products.json")
+var productId = attributes.uriParams.productId
+var foundProduct = allProducts filter ($.id == productId)
+---
+if (isEmpty(foundProduct))
+  {
+    "message": "Product not found",
+    "productId": productId
+  }
+else
+  foundProduct[0]]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <!-- ================= CUSTOMERS API ================= -->
+    <flow name="getCustomersFlow">
+        <http:listener doc:name="GET /customers" config-ref="HTTP_Listener_config" path="/api/customers" allowedMethods="GET"/>
+        <ee:transform doc:name="Return all customers">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+readUrl("classpath://customers.json")]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <flow name="getCustomerByIdFlow">
+        <http:listener doc:name="GET /customers/{id}" config-ref="HTTP_Listener_config" path="/api/customers/{customerId}" allowedMethods="GET"/>
+        <ee:transform doc:name="Find customer by ID">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var allCustomers = readUrl("classpath://customers.json")
+var customerId = attributes.uriParams.customerId
+var foundCustomer = allCustomers filter ($.id == customerId)
+---
+if (isEmpty(foundCustomer))
+  {
+    "message": "Customer not found",
+    "customerId": customerId
+  }
+else
+  foundCustomer[0]]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <!-- ================= PAYMENTS API ================= -->
+    <flow name="getPaymentsFlow">
+        <http:listener doc:name="GET /payments" config-ref="HTTP_Listener_config" path="/api/payments" allowedMethods="GET"/>
+        <ee:transform doc:name="Return all payments">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+readUrl("classpath://payments.json")]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <flow name="getPaymentByIdFlow">
+        <http:listener doc:name="GET /payments/{id}" config-ref="HTTP_Listener_config" path="/api/payments/{paymentId}" allowedMethods="GET"/>
+        <ee:transform doc:name="Find payment by ID">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var allPayments = readUrl("classpath://payments.json")
+var paymentId = attributes.uriParams.paymentId
+var foundPayment = allPayments filter ($.id == paymentId)
+---
+if (isEmpty(foundPayment))
+  {
+    "message": "Payment not found",
+    "paymentId": paymentId
+  }
+else
+  foundPayment[0]]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <!-- ================= SHIPMENTS API ================= -->
+    <flow name="getShipmentsFlow">
+        <http:listener doc:name="GET /shipments" config-ref="HTTP_Listener_config" path="/api/shipments" allowedMethods="GET"/>
+        <ee:transform doc:name="Return all shipments">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+readUrl("classpath://shipments.json")]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <flow name="getShipmentByIdFlow">
+        <http:listener doc:name="GET /shipments/{id}" config-ref="HTTP_Listener_config" path="/api/shipments/{shipmentId}" allowedMethods="GET"/>
+        <ee:transform doc:name="Find shipment by ID">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var allShipments = readUrl("classpath://shipments.json")
+var shipmentId = attributes.uriParams.shipmentId
+var foundShipment = allShipments filter ($.id == shipmentId)
+---
+if (isEmpty(foundShipment))
+  {
+    "message": "Shipment not found",
+    "shipmentId": shipmentId
+  }
+else
+  foundShipment[0]]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <!-- ================= ORDERS API (Process Layer) ================= -->
+    <flow name="getOrderByIdFlow">
+        <http:listener doc:name="GET /orders/{id}" config-ref="HTTP_Listener_config" path="/api/orders/{orderId}" allowedMethods="GET"/>
+        <ee:transform doc:name="Combine all data">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var orderId = attributes.uriParams.orderId
+var customers = readUrl("classpath://customers.json")
+var products = readUrl("classpath://products.json")
+var payments = readUrl("classpath://payments.json")
+var shipments = readUrl("classpath://shipments.json")
+var payment = (payments filter ($.orderId == orderId))[0]
+var shipping = (shipments filter ($.orderId == orderId))[0]
+---
+{
+  orderId: orderId,
+  customer: (customers filter ($.id == "CUST001"))[0],
+  products: products,
+  payment: payment default {message: "No payment found"},
+  shipping: shipping default {message: "No shipping found"}
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+<!-- ================= EXPERIENCE API ================= -->
+    <flow name="experienceGetOrderFlow">
+        <http:listener doc:name="GET /experience/orders/{id}" config-ref="HTTP_Listener_config" path="/experience/orders/{orderId}" allowedMethods="GET"/>
+        <ee:transform doc:name="Build customer-friendly response">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var orderId = attributes.uriParams.orderId
+var customers = readUrl("classpath://customers.json")
+var products = readUrl("classpath://products.json")
+var payments = readUrl("classpath://payments.json")
+var shipments = readUrl("classpath://shipments.json")
+var payment = (payments filter ($.orderId == orderId))[0]
+var shipping = (shipments filter ($.orderId == orderId))[0]
+var customer = (customers filter ($.id == "CUST001"))[0]
+---
+{
+  orderSummary: {
+    orderId: orderId,
+    status: if (shipping.status == "delivered") "Complete" 
+            else if (payment.status == "completed") "Shipped" 
+            else "Processing",
+    orderDate: now() as String {format: "yyyy-MM-dd"}
+  },
+  customer: {
+    name: customer.name,
+    email: customer.email,
+    shippingAddress: customer.address
+  },
+  payment: {
+    amount: payment.amount default 0,
+    status: payment.status default "pending",
+    method: payment.method default "unknown"
+  },
+  delivery: {
+    carrier: shipping.carrier default "Not assigned",
+    trackingNumber: shipping.trackingNumber default "Pending",
+    status: shipping.status default "Processing",
+    estimatedDelivery: (now() + |P5D|) as String {format: "yyyy-MM-dd"}
+  },
+  itemCount: sizeOf(products),
+  totalProducts: products map {
+    name: $.name,
+    price: $.price
+  }
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <flow name="experienceGetOrderStatusFlow">
+        <http:listener doc:name="GET /experience/orders/{id}/status" config-ref="HTTP_Listener_config" path="/experience/orders/{orderId}/status" allowedMethods="GET"/>
+        <ee:transform doc:name="Simple status response">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+var orderId = attributes.uriParams.orderId
+var payments = readUrl("classpath://payments.json")
+var shipments = readUrl("classpath://shipments.json")
+var payment = (payments filter ($.orderId == orderId))[0]
+var shipping = (shipments filter ($.orderId == orderId))[0]
+---
+{
+  orderId: orderId,
+  status: if (shipping.status == "delivered") "Delivered" 
+          else if (shipping.status == "in_transit") "On the way"
+          else if (payment.status == "completed") "Preparing for shipment" 
+          else "Processing payment",
+  lastUpdated: now() as String {format: "yyyy-MM-dd HH:mm:ss"}
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+    
+<!-- ================= POST ENDPOINTS ================= -->
+    <flow name="createProductFlow">
+        <http:listener doc:name="POST /products" config-ref="HTTP_Listener_config" path="/api/products" allowedMethods="POST"/>
+        <ee:transform doc:name="Create product response">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  message: "Product created successfully",
+  product: payload
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <flow name="createCustomerFlow">
+        <http:listener doc:name="POST /customers" config-ref="HTTP_Listener_config" path="/api/customers" allowedMethods="POST"/>
+        <ee:transform doc:name="Create customer response">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  message: "Customer created successfully",
+  customer: payload
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+
+    <flow name="createOrderFlow">
+        <http:listener doc:name="POST /orders" config-ref="HTTP_Listener_config" path="/api/orders" allowedMethods="POST"/>
+        <ee:transform doc:name="Create order response">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  message: "Order created successfully",
+  orderId: "ORD" ++ uuid()[0 to 2],
+  createdAt: now() as String {format: "yyyy-MM-dd HH:mm:ss"},
+  order: payload
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+    
+<!-- ================= GLOBAL ERROR HANDLER ================= -->
+    <error-handler name="globalErrorHandler">
+        <on-error-propagate type="HTTP:NOT_FOUND">
+            <ee:transform doc:name="404 Response">
+                <ee:message>
+                    <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  error: "Not Found",
+  message: "The requested resource was not found",
+  timestamp: now() as String {format: "yyyy-MM-dd HH:mm:ss"}
+}]]></ee:set-payload>
+                </ee:message>
+            </ee:transform>
+        </on-error-propagate>
+        <on-error-propagate type="HTTP:BAD_REQUEST">
+            <ee:transform doc:name="400 Response">
+                <ee:message>
+                    <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  error: "Bad Request",
+  message: "Invalid request format",
+  timestamp: now() as String {format: "yyyy-MM-dd HH:mm:ss"}
+}]]></ee:set-payload>
+                </ee:message>
+            </ee:transform>
+        </on-error-propagate>
+        <on-error-propagate type="ANY">
+            <ee:transform doc:name="500 Response">
+                <ee:message>
+                    <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  error: "Internal Server Error",
+  message: "Something went wrong",
+  timestamp: now() as String {format: "yyyy-MM-dd HH:mm:ss"}
+}]]></ee:set-payload>
+                </ee:message>
+            </ee:transform>
+        </on-error-propagate>
+    </error-handler>
+
+</mule>

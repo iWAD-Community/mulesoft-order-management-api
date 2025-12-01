@@ -1,0 +1,13 @@
+[ 
+
+  {"id": "PROD001", "name": "Laptop", "quantity": 50, "price": 999.99}, 
+
+  {"id": "PROD002", "name": "Mouse", "quantity": 200, "price": 29.99}, 
+
+  {"id": "PROD003", "name": "Keyboard", "quantity": 150, "price": 79.99}, 
+
+  {"id": "PROD004", "name": "Monitor", "quantity": 30, "price": 299.99}, 
+
+  {"id": "PROD005", "name": "Headphones", "quantity": 100, "price": 149.99} 
+
+] 

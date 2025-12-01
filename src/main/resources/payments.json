@@ -1,0 +1,7 @@
+[
+  {"id": "PAY001", "orderId": "ORD001", "amount": 999.99, "status": "completed", "method": "credit_card"},
+  {"id": "PAY002", "orderId": "ORD002", "amount": 29.99, "status": "completed", "method": "debit_card"},
+  {"id": "PAY003", "orderId": "ORD003", "amount": 149.99, "status": "pending", "method": "paypal"},
+  {"id": "PAY004", "orderId": "ORD004", "amount": 379.98, "status": "failed", "method": "credit_card"},
+  {"id": "PAY005", "orderId": "ORD005", "amount": 1299.98, "status": "completed", "method": "bank_transfer"}
+]
